@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Накопления на аренду</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: #0f1117;
+    color: #e2e8f0;
+    min-height: 100vh;
+    padding: 24px 16px;
+  }
+
+  .container {
+    max-width: 640px;
+    margin: 0 auto;
+  }
+
+  h1 {
+    font-size: 22px;
+    font-weight: 700;
+    color: #f8fafc;
+    margin-bottom: 4px;
+  }
+
+  .subtitle {
+    color: #64748b;
+    font-size: 14px;
+    margin-bottom: 28px;
+  }
+
+  .card {
+    background: #1e2130;
+    border: 1px solid #2d3148;
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+
+  .card-title {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #64748b;
+    margin-bottom: 14px;
+  }
+
+  /* Countdown */
+  .countdown-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .countdown-cell {
+    background: #252a3d;
+    border-radius: 10px;
+    padding: 12px 8px;
+    text-align: center;
+  }
+
+  .countdown-number {
+    font-size: 28px;
+    font-weight: 700;
+    color: #818cf8;
+    line-height: 1;
+    display: block;
+  }
+
+  .countdown-label {
+    font-size: 10px;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-top: 4px;
+    display: block;
+  }
+
+  .due-date {
+    font-size: 13px;
+    color: #94a3b8;
+    text-align: center;
+  }
+
+  .due-date strong {
+    color: #e2e8f0;
+  }
+
+  /* Progress */
+  .amount-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 8px;
+  }
+
+  .amount-saved {
+    font-size: 32px;
+    font-weight: 700;
+    color: #34d399;
+  }
+
+  .amount-total {
+    font-size: 14px;
+    color: #64748b;
+  }
+
+  .progress-bar {
+    background: #252a3d;
+    border-radius: 999px;
+    height: 10px;
+    overflow: hidden;
+    margin-bottom: 10px;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #34d399, #059669);
+    border-radius: 999px;
+    transition: width 0.5s ease;
+  }
+
+  .progress-stats {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: #64748b;
+  }
+
+  .progress-stats .highlight {
+    color: #f87171;
+    font-weight: 600;
+  }
+
+  /* Input */
+  .input-group {
+    margin-top: 16px;
+    display: flex;
+    gap: 10px;
+  }
+
+  .input-wrap {
+    position: relative;
+    flex: 1;
+  }
+
+  .input-wrap input {
+    width: 100%;
+    background: #252a3d;
+    border: 1px solid #3d4266;
+    border-radius: 10px;
+    padding: 12px 16px;
+    font-size: 15px;
+    color: #f8fafc;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .input-wrap input:focus {
+    border-color: #818cf8;
+  }
+
+  .input-wrap input::placeholder {
+    color: #475569;
+  }
+
+  .input-currency {
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 12px;
+    color: #64748b;
+    font-weight: 600;
+    pointer-events: none;
+  }
+
+  .btn-set {
+    background: #4f46e5;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 12px 20px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+    white-space: nowrap;
+  }
+
+  .btn-set:hover { background: #4338ca; }
+
+  /* Rate cards */
+  .rate-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .rate-cell {
+    background: #252a3d;
+    border-radius: 10px;
+    padding: 14px;
+  }
+
+  .rate-label {
+    font-size: 11px;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 6px;
+  }
+
+  .rate-value {
+    font-size: 20px;
+    font-weight: 700;
+    color: #fbbf24;
+  }
+
+  .rate-unit {
+    font-size: 11px;
+    color: #64748b;
+    margin-top: 2px;
+  }
+
+  /* Timeline */
+  .timeline {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .timeline-item {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    padding-bottom: 20px;
+    position: relative;
+  }
+
+  .timeline-item:last-child {
+    padding-bottom: 0;
+  }
+
+  .timeline-item:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    left: 15px;
+    top: 32px;
+    bottom: 0;
+    width: 2px;
+    background: #2d3148;
+  }
+
+  .timeline-dot {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 700;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 1;
+  }
+
+  .dot-paid {
+    background: #064e3b;
+    color: #34d399;
+    border: 2px solid #34d399;
+  }
+
+  .dot-upcoming {
+    background: #1e1b4b;
+    color: #818cf8;
+    border: 2px solid #818cf8;
+  }
+
+  .timeline-content {
+    flex: 1;
+    padding-top: 4px;
+  }
+
+  .timeline-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: #e2e8f0;
+    margin-bottom: 2px;
+  }
+
+  .timeline-date {
+    font-size: 12px;
+    color: #64748b;
+    margin-bottom: 2px;
+  }
+
+  .timeline-amount {
+    font-size: 13px;
+    color: #94a3b8;
+  }
+
+  .badge {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 999px;
+    margin-left: 8px;
+    vertical-align: middle;
+  }
+
+  .badge-paid { background: #064e3b; color: #34d399; }
+  .badge-next { background: #1e1b4b; color: #818cf8; }
+
+  /* Summary row */
+  .summary-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px solid #2d3148;
+    font-size: 13px;
+  }
+
+  .summary-row:last-child { border-bottom: none; }
+  .summary-row .val { font-weight: 600; color: #f8fafc; }
+
+  /* Alert */
+  .alert {
+    background: #1c1207;
+    border: 1px solid #78350f;
+    border-radius: 12px;
+    padding: 14px 16px;
+    font-size: 13px;
+    color: #fcd34d;
+    margin-bottom: 16px;
+    display: none;
+  }
+
+  .alert.show { display: block; }
+
+  /* Responsive */
+  @media (max-width: 400px) {
+    .countdown-number { font-size: 22px; }
+    .amount-saved { font-size: 26px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <h1>Накопления на аренду</h1>
+  <p class="subtitle">Аренда квартиры · 125 000 AED/год · 3 чека</p>
+
+  <!-- Alert when behind -->
+  <div class="alert" id="alertBox">
+    ⚠️ Отстаёте от графика — нужно откладывать больше, чтобы успеть к сроку.
+  </div>
+
+  <!-- Countdown -->
+  <div class="card">
+    <div class="card-title">До следующего платежа</div>
+    <div class="countdown-grid">
+      <div class="countdown-cell">
+        <span class="countdown-number" id="cdDays">—</span>
+        <span class="countdown-label">дней</span>
+      </div>
+      <div class="countdown-cell">
+        <span class="countdown-number" id="cdHours">—</span>
+        <span class="countdown-label">часов</span>
+      </div>
+      <div class="countdown-cell">
+        <span class="countdown-number" id="cdMins">—</span>
+        <span class="countdown-label">минут</span>
+      </div>
+      <div class="countdown-cell">
+        <span class="countdown-number" id="cdSecs">—</span>
+        <span class="countdown-label">секунд</span>
+      </div>
+    </div>
+    <div class="due-date">Срок: <strong id="dueDateStr"></strong></div>
+  </div>
+
+  <!-- Progress -->
+  <div class="card">
+    <div class="card-title">Накоплено</div>
+    <div class="amount-row">
+      <span class="amount-saved" id="savedDisplay">0 AED</span>
+      <span class="amount-total" id="targetDisplay">из — AED</span>
+    </div>
+    <div class="progress-bar">
+      <div class="progress-fill" id="progressFill" style="width:0%"></div>
+    </div>
+    <div class="progress-stats">
+      <span id="progressPct">0%</span>
+      <span>Осталось: <span class="highlight" id="remaining">—</span> AED</span>
+    </div>
+    <div class="input-group">
+      <div class="input-wrap">
+        <input type="number" id="savedInput" placeholder="Введите сумму накоплений" min="0" />
+        <span class="input-currency">AED</span>
+      </div>
+      <button class="btn-set" onclick="updateSaved()">Обновить</button>
+    </div>
+  </div>
+
+  <!-- Daily / Monthly rate -->
+  <div class="card">
+    <div class="card-title">Нужно откладывать</div>
+    <div class="rate-grid">
+      <div class="rate-cell">
+        <div class="rate-label">В день</div>
+        <div class="rate-value" id="rateDay">—</div>
+        <div class="rate-unit">AED / день</div>
+      </div>
+      <div class="rate-cell">
+        <div class="rate-label">В месяц</div>
+        <div class="rate-value" id="rateMonth">—</div>
+        <div class="rate-unit">AED / мес</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Summary -->
+  <div class="card">
+    <div class="card-title">Итоги по аренде</div>
+    <div class="summary-row">
+      <span>Годовая аренда</span>
+      <span class="val">125 000 AED</span>
+    </div>
+    <div class="summary-row">
+      <span>Сумма одного чека</span>
+      <span class="val" id="checkAmount">—</span>
+    </div>
+    <div class="summary-row">
+      <span>Оплачено чеков</span>
+      <span class="val">2 из 3</span>
+    </div>
+    <div class="summary-row">
+      <span>Оплачено всего</span>
+      <span class="val" id="paidAmount">—</span>
+    </div>
+    <div class="summary-row">
+      <span>Осталось по договору</span>
+      <span class="val" id="contractRemaining">—</span>
+    </div>
+  </div>
+
+  <!-- Timeline -->
+  <div class="card">
+    <div class="card-title">График платежей</div>
+    <div class="timeline" id="timeline"></div>
+  </div>
+
+</div>
+
+<script>
+  // ─── Constants ───────────────────────────────────────────────────────────
+  const TOTAL_RENT   = 125000;
+  const NUM_CHECKS   = 3;
+  const CHECK_AMOUNT = TOTAL_RENT / NUM_CHECKS; // 41666.67
+
+  // Lease start: January 11, 2026
+  // Checks every 4 months
+  const checks = [
+    { n: 1, date: new Date(2026, 0, 11), paid: true  },  // Jan 11
+    { n: 2, date: new Date(2026, 4, 11), paid: true  },  // May 11
+    { n: 3, date: new Date(2026, 8, 11), paid: false },  // Sep 11
+  ];
+
+  // Find next unpaid check
+  const nextCheck = checks.find(c => !c.paid);
+
+  // ─── Init ────────────────────────────────────────────────────────────────
+  function fmt(n) {
+    return Math.round(n).toLocaleString('ru-RU');
+  }
+
+  function fmtDate(d) {
+    return d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
+  }
+
+  // ─── Saved amount (persisted) ─────────────────────────────────────────────
+  let saved = parseFloat(localStorage.getItem('rentSaved') || '0');
+
+  function updateSaved() {
+    const input = document.getElementById('savedInput');
+    const val = parseFloat(input.value);
+    if (!isNaN(val) && val >= 0) {
+      saved = val;
+      localStorage.setItem('rentSaved', saved);
+    }
+    input.value = '';
+    render();
+  }
+
+  // Allow Enter key
+  document.getElementById('savedInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') updateSaved();
+  });
+
+  // ─── Render ───────────────────────────────────────────────────────────────
+  function render() {
+    const now = new Date();
+    const target = nextCheck.date;
+    const diffMs = target - now;
+    const diffDays = Math.max(0, diffMs / 86400000);
+
+    // Countdown
+    if (diffMs > 0) {
+      const totalSecs = Math.floor(diffMs / 1000);
+      const s = totalSecs % 60;
+      const m = Math.floor(totalSecs / 60) % 60;
+      const h = Math.floor(totalSecs / 3600) % 24;
+      const d = Math.floor(totalSecs / 86400);
+      document.getElementById('cdDays').textContent  = d;
+      document.getElementById('cdHours').textContent = String(h).padStart(2,'0');
+      document.getElementById('cdMins').textContent  = String(m).padStart(2,'0');
+      document.getElementById('cdSecs').textContent  = String(s).padStart(2,'0');
+    } else {
+      ['cdDays','cdHours','cdMins','cdSecs'].forEach(id => {
+        document.getElementById(id).textContent = '0';
+      });
+    }
+    document.getElementById('dueDateStr').textContent = fmtDate(target);
+
+    // Progress
+    const needed    = Math.max(0, CHECK_AMOUNT - saved);
+    const pct       = Math.min(100, (saved / CHECK_AMOUNT) * 100);
+
+    document.getElementById('savedDisplay').textContent  = fmt(saved) + ' AED';
+    document.getElementById('targetDisplay').textContent = 'из ' + fmt(CHECK_AMOUNT) + ' AED';
+    document.getElementById('progressFill').style.width  = pct.toFixed(1) + '%';
+    document.getElementById('progressPct').textContent   = pct.toFixed(1) + '%';
+    document.getElementById('remaining').textContent     = fmt(needed);
+
+    // Rates
+    const rateDay   = diffDays > 0 ? needed / diffDays : 0;
+    const rateMonth = rateDay * 30.44;
+    document.getElementById('rateDay').textContent   = fmt(rateDay);
+    document.getElementById('rateMonth').textContent = fmt(rateMonth);
+
+    // Alert if behind suggested pace
+    // Suggested: save proportionally from May 11 to Sep 11 (122 days total)
+    const saveStart  = new Date(2026, 4, 11); // May 11 (after check 2)
+    const totalDays  = (target - saveStart) / 86400000;
+    const elapsed    = Math.max(0, (now - saveStart) / 86400000);
+    const idealSaved = (elapsed / totalDays) * CHECK_AMOUNT;
+    document.getElementById('alertBox').classList.toggle('show', saved < idealSaved * 0.85 && diffMs > 0);
+
+    // Summary
+    const paidChecks = checks.filter(c => c.paid).length;
+    document.getElementById('checkAmount').textContent      = fmt(CHECK_AMOUNT) + ' AED';
+    document.getElementById('paidAmount').textContent       = fmt(paidChecks * CHECK_AMOUNT) + ' AED';
+    document.getElementById('contractRemaining').textContent = fmt((NUM_CHECKS - paidChecks) * CHECK_AMOUNT) + ' AED';
+
+    // Timeline
+    const tl = document.getElementById('timeline');
+    tl.innerHTML = checks.map((c, i) => {
+      const isNext = !c.paid && checks.filter(x => !x.paid).indexOf(c) === 0;
+      const dotClass = c.paid ? 'dot-paid' : 'dot-upcoming';
+      const badge = c.paid
+        ? '<span class="badge badge-paid">Оплачен</span>'
+        : isNext
+          ? '<span class="badge badge-next">Следующий</span>'
+          : '';
+      const amountLabel = c.paid
+        ? fmt(CHECK_AMOUNT) + ' AED'
+        : `${fmt(saved)} AED накоплено из ${fmt(CHECK_AMOUNT)} AED`;
+      return `
+        <div class="timeline-item">
+          <div class="timeline-dot ${dotClass}">${c.n}</div>
+          <div class="timeline-content">
+            <div class="timeline-title">Чек №${c.n}${badge}</div>
+            <div class="timeline-date">${fmtDate(c.date)}</div>
+            <div class="timeline-amount">${amountLabel}</div>
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  // Initial render + set saved input hint
+  document.getElementById('savedInput').placeholder = `Сейчас: ${fmt(saved)} AED`;
+  render();
+
+  // Update countdown every second
+  setInterval(() => {
+    render();
+    document.getElementById('savedInput').placeholder = `Сейчас: ${fmt(saved)} AED`;
+  }, 1000);
+</script>
+</body>
+</html>
